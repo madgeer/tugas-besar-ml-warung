@@ -1,90 +1,97 @@
-# 🏪 Sistem Pendukung Keputusan Toko Setia Ciawi
-> **Tugas Besar Machine Learning - Semester 4**
+# 🏪 Sistem Pendukung Keputusan Penjualan & Manajemen Stok (Toko Setia Ciawi)
 
-Repositori ini berisi implementasi sistem kecerdasan buatan untuk membantu pemilik kelontong **Toko Setia Ciawi** dalam mengoptimalkan manajemen stok barang dan menyusun strategi penjualan kasir.
+> **Analisis Pola Pembelian Konsumen Menggunakan Algoritma Apriori & Prediksi Penjualan Menggunakan Decision Tree Regressor**
 
----
-
-## 📌 Anggota Tim & Kontribusi
-* **Peran Tim:** Pemodelan Machine Learning, Pembersihan Data, & Pengembangan Antarmuka Web (Streamlit).
+Repositori ini berisi implementasi pipeline *Machine Learning* dan dashboard web interaktif berbasis **Streamlit** untuk membantu pemilik toko kelontong **Toko Setia Ciawi** dalam memprediksi kebutuhan restock barang serta menyusun strategi *cross-selling* di kasir berdasarkan data transaksi historis.
 
 ---
 
-## 🚀 Fitur Utama Aplikasi
-1. **Dashboard Dataset:** Analisis deskriptif interaktif dari data transaksi riil (`data.csv`).
-2. **Prediksi Penjualan & Rekomendasi Restock:** Menggunakan model **Decision Tree Regressor** untuk memprediksi penjualan mingguan produk dan memberikan rekomendasi jumlah barang yang harus di-restock berdasarkan batas aman (*Safety Stock*).
-3. **Strategi Cross-Selling Kasir:** Menggunakan algoritma **Apriori** untuk menemukan aturan asosiasi barang (*Market Basket Analysis*) guna merekomendasikan produk pendamping saat transaksi di kasir.
+## ✨ Fitur Utama
+
+1. **Dashboard Ringkasan Dataset:** Visualisasi statistik deskriptif data transaksi riil (`467` baris transaksi, `292` nota, `95` variasi produk).
+2. **Prediksi Penjualan & Rekomendasi Restock (*Decision Tree Regressor*):** Memprediksi estimasi penjualan mingguan hingga 1 bulan ke depan dan menghitung rekomendasi jumlah restock otomatis berbasis *Safety Stock* serta sisa stok fisik.
+3. **Analisis Keranjang Belanja & Cross-Selling (*Apriori*):** Menemukan aturan asosiasi produk (*Market Basket Analysis*) dengan parameter `min_support` dan `min_confidence` interaktif, dilengkapi simulasi rekomendasi produk pelengkap di kasir.
 
 ---
 
-## 🛠️ Arsitektur Machine Learning
+## 🛠️ Arsitektur & Hasil Evaluasi Model
 
-Sistem ini menggabungkan dua metode pembelajaran mesin:
+### 1. Supervised Learning — Prediksi Penjualan Mingguan
+* **Pipeline:** `StandardScaler` ➔ `DecisionTreeRegressor(max_depth=3, min_samples_split=20, random_state=42)`
+* **Fitur Input:** `barang_id`, `bulan`, `minggu_ke` (1–5), dan `penjualan_bulan_lalu` (*lag feature*).
+* **Dataset Teragregasi:** `202` baris penjualan mingguan per produk.
+* **Evaluasi (5-Fold Cross Validation):** Rata-rata **MAE = 3.11 unit/minggu** (`3.1083`).
 
-### 1. Supervised Learning (Prediksi Kebutuhan Stok)
-* **Algoritma:** `DecisionTreeRegressor` (max_depth=3, min_samples_split=20).
-* **Fitur Input:**
-  * `barang_id`: Representasi numerik unik produk.
-  * `bulan`: Bulan target proyeksi.
-  * `minggu_ke`: Minggu target dalam sebulan (1 s/d 5).
-  * `penjualan_bulan_lalu` (Lag Feature): Total volume penjualan produk pada bulan sebelumnya.
-* **Pipeline Pemrosesan:** `StandardScaler` ➔ `DecisionTreeRegressor`.
-* **Metode Evaluasi:** 5-Fold Cross Validation.
-* **Skor MAE (Mean Absolute Error):** ±3.11 unit laku per minggu.
+### 2. Unsupervised Learning — Market Basket Analysis
+* **Algoritma:** `Apriori` & `Association Rules` (`mlxtend`).
+* **Konfigurasi Default:** `min_support = 0.02` (2%), `min_confidence = 0.30` (30%).
+* **Hasil:** Menghasilkan `26` *frequent itemsets* dan `10` aturan asosiasi kuat (confidence hingga **100%**, lift ratio hingga **31.29**).
 
-### 2. Unsupervised Learning (Analisis Keranjang Belanja)
-* **Algoritma:** `Apriori` & `Association Rules` (mlxtend).
-* **Konfigurasi Aturan:**
-  * Minimum Support: 2% (`min_support = 0.02`)
-  * Minimum Confidence: 30% (`min_confidence = 0.3`)
+### 3. Pembersihan Data (*Data Cleaning*)
+Dikelola secara terpusat di [`src/preprocessing.py`](src/preprocessing.py):
+* Normalisasi pemisah desimal koma ke titik pada kolom `Jumlah` (contoh: `3,25` ➔ `3.25`).
+* Standarisasi label produk duplikat/typo (contoh: `Rokok Jarum Cokelat` & `Rokok Jarim Coklat` ➔ `Rokok Jarum Coklat`).
+* Pemisahan produk satuan eceran (`Batang`) agar tidak tercampur dengan satuan bungkus.
 
 ---
 
-## 📂 Struktur Direktori Proyek
+## 📂 Struktur Direktori
 
 ```text
 tugas-besar/
+├── app.py                        # Aplikasi dashboard interaktif Streamlit
+├── requirements.txt              # Daftar dependensi Python
+├── README.md                     # Dokumentasi proyek
+├── .gitignore                    # Aturan pengecualian file Git
 │
-├── data.csv                   # Dataset historis transaksi kasir (sudah bersih)
-├── model.joblib               # Pipeline model Decision Tree hasil training (.joblib)
-├── requirements.txt           # Daftar dependensi library Python
+├── data/
+│   └── data.csv                  # Dataset historis transaksi kasir
 │
-├── notebook.ipynb             # Jupyter Notebook laporan pemodelan & analisis (utama)
-├── tugas_besar.py             # Script Python hasil ekstraksi notebook (sekat sel interaktif)
-├── app_deployment.py          # Dashboard UI interaktif berbasis Streamlit
+├── models/
+│   └── model.joblib              # Pipeline model Decision Tree terlatih
 │
-└── .venv/                     # Virtual environment Python (lokal)
+├── notebooks/
+│   ├── 01_decision_tree.ipynb    # Eksplorasi & pemodelan Decision Tree
+│   ├── 02_apriori.ipynb          # Eksplorasi & analisis aturan asosiasi Apriori
+│   └── full_analysis.ipynb       # Notebook analisis gabungan lengkap
+│
+└── src/
+    ├── __init__.py
+    ├── config.py                 # Konfigurasi path, mapping, & hyperparameter
+    ├── preprocessing.py          # Data cleaning & feature engineering
+    ├── apriori_analysis.py       # Modul Market Basket Analysis (Apriori)
+    └── train.py                  # Script CLI training & evaluasi model
 ```
 
 ---
 
-## 🧹 Pembersihan Kualitas Data (*Data Cleaning*)
-Sebelum model dilatih, dataset [data.csv](data.csv) telah melalui tahap pembersihan data otomatis:
-1. **Desimal Koma ke Titik:** Mengubah pemisah pecahan desimal pada kolom `Jumlah` (contoh: `3,25` menjadi `3.25`) agar terbaca sebagai angka numerik oleh model.
-2. **Merge Typo Label Produk:** Menyatukan label produk yang identik tetapi memiliki kesalahan ketik (contoh: `Rokok Jarum Cokelat` & `Rokok Jarim Coklat` disatukan menjadi `Rokok Jarum Coklat`).
+## 💻 Instalasi & Cara Menjalankan
 
----
+### 1. Prasyarat
+Pastikan **Python 3.10+** sudah terinstal. Disarankan menggunakan virtual environment:
 
-## 💻 Cara Menginstal & Menjalankan Aplikasi
-
-### 1. Prasyarat (Prerequisites)
-Pastikan Python 3.8+ telah terinstal pada komputer Anda.
+```bash
+python -m venv .venv
+# Windows (PowerShell)
+.\.venv\Scripts\Activate.ps1
+# Linux / macOS
+source .venv/bin/activate
+```
 
 ### 2. Instalasi Dependensi
-Buka terminal/PowerShell di folder proyek dan jalankan perintah berikut untuk menginstal seluruh kebutuhan library:
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Menjalankan Model Training (Opsional)
-Jika ingin melatih ulang model Decision Tree dan memperbarui berkas `.joblib`:
+### 3. Melatih Ulang Model (Opsional)
+Model terlatih sudah tersedia di `models/model.joblib`. Untuk melatih ulang pipeline dan mengevaluasi skor 5-Fold CV:
+
 ```bash
-python tugas_besar.py
+python -m src.train
 ```
 
 ### 4. Menjalankan Dashboard Streamlit
-Untuk membuka antarmuka web interaktif di browser lokal Anda:
 ```bash
-python -m streamlit run app_deployment.py
+streamlit run app.py
 ```
-Aplikasi secara otomatis akan terbuka di browser Anda pada alamat: **`http://localhost:8501`**
+Buka browser pada alamat **`http://localhost:8501`**.

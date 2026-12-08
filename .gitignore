@@ -1,14 +1,19 @@
-# Virtual Environment
+# Virtual Environments
+.venv/
 venv/
 ENV/
 env/
 
-# Python Caches
+# Python Caches & Packaging
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+*.egg-info/
 .pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
 
 # IDE / Editor Settings
 .vscode/
